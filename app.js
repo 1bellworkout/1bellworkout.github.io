@@ -849,12 +849,16 @@ function repTarget(R, m){
     || (ex.sided ? (ex.switchCue ? '10 each way' : '10 each side') : '10');
 }
 const stretchSec = id => EX[id].sided ? 40 : 30;
-// Your latest rating of a routine (log field f: 1 liked, -1 not for me), and how many times you've done it.
-function routineRating(w, j){ const r = state.log.filter(l => l.w === w.id && l.v === j && l.f).sort((a,b) => a.d < b.d ? -1 : 1).pop(); return r ? r.f : 0; }
+// Star ratings (log field s, 1–5). Older logs used f (1 liked, -1 not for me); those read as 4 and 2 stars.
+const starsOf = l => Number.isInteger(l.s) && l.s >= 1 && l.s <= 5 ? l.s : l.f === 1 ? 4 : l.f === -1 ? 2 : 0;
+// A routine's average rating over every session you rated, and how many times you've done it.
+function routineRating(w, j){ const r = state.log.filter(l => l.w === w.id && l.v === j && l.s); return r.length ? {avg: r.reduce((a,l) => a + l.s, 0) / r.length, n: r.length} : null; }
 const routineCount = (w, j) => state.log.filter(l => l.w === w.id && l.v === j).length;
-const LIKE_W = {1:1.6, 0:1, '-1':0.5};
-// Which routine of a day comes next. Each routine scores (sessions since you last did it) × (1.6 liked, 0.5 not for me);
-// the highest wins, never the one you just did. With no ratings this is plain rotation; liked ones just come round sooner.
+// Average stars → how much sooner it comes back: 1★ 0.4×, 3★ 1× (neutral), 5★ 1.6×; unrated 1×.
+const starWeight = r => r ? 0.4 + (r.avg - 1) * 0.3 : 1;
+const STAR_WORDS = {1:'Not for me', 2:'Meh', 3:'Okay', 4:'Good', 5:'Loved it'};
+// Which routine of a day comes next. Each routine scores (sessions since you last did it) × starWeight;
+// the highest wins, never the one you just did. With no ratings this is plain rotation; well-rated ones just come round sooner.
 function routineIndex(w){
   const n = w.routines.length;
   const mine = state.log.filter(l => l.w === w.id).sort((a,b) => a.d < b.d ? -1 : 1);
@@ -864,7 +868,7 @@ function routineIndex(w){
   for (let k = 1; k <= n; k++){
     const j = (last.v + k) % n; if (j === last.v && n > 1) continue;
     let ago = mine.length + 1; for (let i = mine.length-1; i >= 0; i--) if (mine[i].v === j){ ago = mine.length - i; break; }
-    const s = ago * LIKE_W[routineRating(w, j)];
+    const s = ago * starWeight(routineRating(w, j));
     if (s > bestS){ best = j; bestS = s; }
   }
   return best;
@@ -948,7 +952,7 @@ function cleanState(d){
   return {
     days: Array.isArray(d.days) ? d.days.filter(x => Number.isInteger(x) && x >= 0 && x < 7) : DEFAULT.days.slice(),
     dur: d.dur === 30 ? 30 : 20,
-    log: Array.isArray(d.log) ? d.log.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.d) && WORKOUTS.some(w => w.id === x.w)).map(x => Object.assign({d:x.d, w:x.w, m:+x.m || 0}, Number.isInteger(x.v) && x.v >= 0 && x.v < 20 ? {v:x.v} : {}, Number.isInteger(x.r) && x.r >= 0 && x.r < 500 ? {r:x.r} : {}, x.f === 1 || x.f === -1 ? {f:x.f} : {})) : [],
+    log: Array.isArray(d.log) ? d.log.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.d) && WORKOUTS.some(w => w.id === x.w)).map(x => Object.assign({d:x.d, w:x.w, m:+x.m || 0}, Number.isInteger(x.v) && x.v >= 0 && x.v < 20 ? {v:x.v} : {}, Number.isInteger(x.r) && x.r >= 0 && x.r < 500 ? {r:x.r} : {}, starsOf(x) ? {s:starsOf(x)} : {})) : [],
     // Strength tests and weigh-ins (lb / inches); bad or out-of-range values are dropped.
     // Each test has an id (several can share a day, e.g. a retest with a heavier bell); older ones get one from their date.
     tests: Array.isArray(d.tests) ? d.tests.filter(x => x && isYmd(x.d)).map((x, i) => { const o = {d:x.d, id: typeof x.id === 'string' && /^[\w-]{1,24}$/.test(x.id) ? x.id : `${x.d}-${i}`}; TESTS.forEach(t => { if (Number.isInteger(x[t.k]) && x[t.k] >= 0 && x[t.k] <= t.max){ o[t.k] = x[t.k]; if (t.bell && x.kb && inRange(x.kb[t.k], 1, 200)) (o.kb = o.kb || {})[t.k] = +x.kb[t.k]; } }); return o; }).filter(o => TESTS.some(t => o[t.k] != null)) : [],
@@ -1300,7 +1304,7 @@ function renderToday(){
   });
   $('routineLbl').textContent = `Routine ${ri+1} of ${w.routines.length}`;
   const cnt = routineCount(w, ri), rt = routineRating(w, ri);
-  $('routineStats').textContent = (cnt ? `Done ${cnt} time${cnt > 1 ? 's' : ''}` : 'Not done yet') + (rt > 0 ? ' · you liked it' : rt < 0 ? ' · marked not for me' : '');
+  $('routineStats').textContent = (cnt ? `Done ${cnt} time${cnt > 1 ? 's' : ''}` : 'Not done yet') + (rt ? ` · ★ ${rt.avg.toFixed(1)} avg (${rt.n} rating${rt.n > 1 ? 's' : ''})` : '');
   const names = ids => ids.map(id => EX[id].name).join(', ');
   $('sessWarm').textContent = names(w.warm.slice(0, F.warmN));
   $('sessCool').textContent = names(w.cool.slice(0, F.coolN));
@@ -1392,7 +1396,7 @@ function renderSched(){
     if (c || tst){ h.appendChild(checkRow(c ? 'body' : 'test', c || tst)); return; }
     const li = document.createElement('li'); li.innerHTML = '<b></b><span></span>';
     { const w = WORKOUTS.find(x=>x.id===l.w) || {name:'Workout'};
-      li.querySelector('b').textContent = `${l.w} · ${w.name}` + (w.routines && w.routines[l.v] ? ` · ${w.routines[l.v].name}` : ''); li.querySelector('span').textContent = `${day} · ${l.m} min` + (Number.isInteger(l.r) ? ` · ${l.r} rounds` : '') + (l.f > 0 ? ' · liked' : l.f < 0 ? ' · not for me' : ''); }
+      li.querySelector('b').textContent = `${l.w} · ${w.name}` + (w.routines && w.routines[l.v] ? ` · ${w.routines[l.v].name}` : ''); li.querySelector('span').textContent = `${day} · ${l.m} min` + (Number.isInteger(l.r) ? ` · ${l.r} rounds` : '') + (l.s ? ` · ${'★'.repeat(l.s)}${'☆'.repeat(5 - l.s)}` : ''); }
     h.appendChild(li); });
   renderAcct();
 }
@@ -1844,11 +1848,14 @@ function finish(complete){
     const rounds = res ? ` You did ${res.r} rounds${res.x ? ` and ${res.x} move${res.x > 1 ? 's' : ''}` : ''}.` : '';
     const text = () => `Workout ${w.id} · ${w.name} (${w.routines[entry.v].name}) is logged for today.${rounds} ${nextPlannedLine()}`;
     $('fText').textContent = text();
-    // Rating: tap again to clear. It changes how often this routine comes up, so the next-up line refreshes.
+    // Rating: 1–5 stars; tap the chosen star again to clear. It changes how often this routine comes up,
+    // so the next-up line refreshes.
     $('fRate').hidden = false;
-    const mark = () => $('fRate').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.f === entry.f)));
-    $('fRate').querySelectorAll('button').forEach(b => b.onclick = () => {
-      if (entry.f === +b.dataset.f) delete entry.f; else entry.f = +b.dataset.f;
+    const btns = $('fStars').querySelectorAll('button');
+    const mark = () => { btns.forEach(b => { const n = +b.dataset.s; b.classList.toggle('on', n <= (entry.s || 0)); b.setAttribute('aria-checked', String(n === entry.s)); });
+      $('fStarLbl').textContent = entry.s ? STAR_WORDS[entry.s] : ''; };
+    btns.forEach(b => b.onclick = () => {
+      if (entry.s === +b.dataset.s) delete entry.s; else entry.s = +b.dataset.s;
       save(); mark(); $('fText').textContent = text();
     });
     mark();

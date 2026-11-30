@@ -65,8 +65,6 @@ main{padding-block:24px 64px}
 .seg.equip{display:flex;margin:0 0 16px}
 .seg.equip button{flex:1}
 .rate{display:grid;gap:8px;justify-items:start}
-.rate .chips button{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;font-size:14px}
-.rate svg{width:16px;height:16px;fill:currentColor}
 .pickw{margin:0 0 18px;padding:0 0 18px;border-bottom:1px solid var(--line)}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .spec{font-size:13px;color:var(--muted)}
@@ -313,3 +311,10 @@ body:has(#v-today:not([hidden])) .install{bottom:calc(84px + env(safe-area-inset
 .ckform .fld input[type=date]{width:auto}
 .ckform [hidden]{display:none}
 #ckPast .hist{max-height:none}
+/* star rating on the finish screen */
+.stars-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stars{display:flex;gap:2px}
+.stars button{border:0;background:none;padding:2px 4px;font-size:34px;line-height:1;color:var(--line);cursor:pointer}
+.stars button.on{color:var(--signal)}
+.stars button:hover{transform:scale(1.08)}
+.star-lbl{font-weight:700;font-size:15px}
