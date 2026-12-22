@@ -363,6 +363,28 @@ const EX = {
       {rx:2, ay:96, s:-178, t:-178, b:-90, fv:[12,2], na:{u:180,l:180}, bell:'along'},
       {rx:62, ay:68, s:-135, t:-135, b:-90, fv:[9,9], na:{u:180,l:180}, bell:'along'}],
     cues:['Lie down, bell held straight up over your chest','Raise straight legs up to touch the bell','Lower slowly without arching your back']},
+  kbsitup:{name:'Kettlebell Sit-Up', tag:'Core · upper abs', tempo:3, keys:[
+      {...lie, na:{u:180,l:180}, bell:'along'},
+      {...lie, b:-15, na:{u:180,l:180}, bell:'along'}],
+    cues:['Lie with knees bent, press the bell straight up over your chest','Arms stay locked as you sit all the way up','Lower slowly: fight the bell on the way down']},
+  hollow:{name:'Hollow Hold', tag:'Core · hold', tempo:4, keys:[
+      {rx:88.6, ay:24.6, s:-100, t:-100, b:-80, fv:[3,12], na:{u:260,l:260}},
+      {rx:89.1, ay:21.5, s:-98, t:-98, b:-81, fv:[3,12], na:{u:259,l:259}}],
+    cues:['Arms overhead, legs long','Lift shoulders and feet a few inches, low back pressed down','Hold and breathe; bend your knees to make it easier']},
+  rackmarch:{name:'Rack March', tag:'Core · anti-lean', tempo:2, sided:true, keys:[
+      {na:{u:15,l:170}, fa:{u:3,l:3}, bell:'rack'},
+      {na:{u:15,l:170}, fa:{u:3,l:3}, ff:[24,40], ffv:[10,-3], bell:'rack'}],
+    cues:['Bell racked on one side, stand tall','March knees to hip height, slow and controlled','Don’t lean toward or away from the bell; switch sides halfway']},
+  hcircuit:{name:'Horn Curl Circuit', tag:'Biceps', tempo:4.2, keys:[
+      {na:{u:0,l:0}, bell:'hang'},
+      {na:{u:6,l:80}, bell:'hang'},
+      {na:{u:0,l:0}, bell:'hang'},
+      {na:{u:8,l:150}, bell:'hang'}],
+    cues:['Hold the bell by the horns, elbows pinned to your sides','One circuit: a curl to halfway, then a full curl, then lower slowly','No swinging: let the biceps do the work']},
+  ohcurl:{name:'Overhand Curl', tag:'Forearms · biceps', tempo:2.6, keys:[
+      {na:{u:0,l:0}, bell:'hang'},
+      {na:{u:8,l:150}, bell:'hang'}],
+    cues:['Grip the handle palms-down, elbows at your sides','Curl up with straight wrists, no swinging','Lower slowly for three counts']},
   crabdip:{name:'Floor Triceps Dip', tag:'Triceps · bodyweight', tempo:2.6, keys:[
       {rx:60, s:-27, t:-126, b:-35, fv:[12,0], na:{t:[-34,2], k:1}},
       {rx:60, s:-27, t:-126, b:-50, fv:[12,0], na:{t:[-34,2], k:1}}],
@@ -513,7 +535,9 @@ const ZC = {
   halothruster:[20,4,-20,-4,'two'], squatthruster:[13,5,-13,-5,'two'], shoulderpullover:[12,4,-12,-4,'two'], curlhalo:[14,5,-14,-5,'two'],
   hornlift:[11,3,-11,-3,'two'], ballisticrow:[16,10,-16,-14,'one'], renegade:[23,22,-23,-20,'one'], liftoffpush:[23,20,-23,-20],
   situppress:[13,5,-13,-5,'two'], deadbug:[16,14,-16,-14], legraise:[12,4,-12,-4,'two'], crabdip:[18,20,-18,-20],
-  calfraise:[17,15,-17,-15], aroundworld:[16,4,-16,-4,'two'], throwover:[16,4,-16,-4,'two'], highpull1:[22,6,-16,-16,'one'], swingsquat:[12,4.5,-12,-4.5,'two']
+  calfraise:[17,15,-17,-15], aroundworld:[16,4,-16,-4,'two'], throwover:[16,4,-16,-4,'two'], highpull1:[22,6,-16,-16,'one'], swingsquat:[12,4.5,-12,-4.5,'two'],
+  kbsitup:[10,5,-10,-5,'two'], hollow:[14,10,-14,-10], rackmarch:[19,15,-17,-17,'one'],
+  hcircuit:[15,5,-15,-5,'two'], ohcurl:[15,5,-15,-5,'two']
 };
 const SKINS = ['#F1CBA8','#D9A47C','#B07A55','#8A5A3B','#5E3C28'];
 const STYLES = {
@@ -769,9 +793,9 @@ const WORKOUTS = [
     cool:['quadstretch','hipstretch','cobra','hamstretch'],
     routines:[
       {name:'Squat & Lunge', moves:['goblet','lunge','swing','bridge','pullover','plank']},
-      {name:'Split Stance', moves:['goblet','splitsq','suitcase','slbridge','situp','plank']},
+      {name:'Split Stance', moves:['goblet','splitsq','suitcase','slbridge','kbsitup','plank']},
       {name:'Balance & Core', moves:['goblet','lunge','sldl','bridge','situp','climber']},
-      {name:'Front Rack', moves:['goblet','racksquat','lunge','bridge','pullover','climber']}]},
+      {name:'Front Rack', moves:['goblet','racksquat','lunge','bridge','pullover','rackmarch']}]},
   {id:'D', name:'Full Body', focus:'Big compound moves that hit everything.',
     warm:['march','bwsquat','hinge','pike','bwlunge'],
     cool:['fold','quadstretch','chest','childpose'],
@@ -786,8 +810,8 @@ const WORKOUTS = [
     routines:[
       {name:'Classic', moves:['swing','highpull','press','curl','tricep','floorpress']},
       {name:'One-Arm Power', moves:['oneswing','pushpress','hammer','skull','highpull','frontraise']},
-      {name:'Clean & Arms', moves:['clean','press','curl','tricep','swing','gfloorpress']},
-      {name:'Pump', moves:['swing','cleanpress','hammer','skull','pushup','frontraise']},
+      {name:'Clean & Arms', moves:['clean','press','hcircuit','tricep','swing','gfloorpress']},
+      {name:'Pump', moves:['swing','cleanpress','ohcurl','skull','pushup','frontraise']},
       // Rep-based complex: each set is ~10 halos each way, then ~10 pullovers.
       {name:'Halo Complex', note:'Inspired by Garrett Merrill: each set is 10 halos one way, 10 the other, then 10 pullovers.',
         moves:['halo','standpullover'], reps:{halo:'10 each way', standpullover:'10 reps'},
@@ -800,7 +824,7 @@ const WORKOUTS = [
       {name:'Easy Day', moves:['bwsquat','kneepush','bwbridge','bwlunge','birddog','plank'],
         format:{20:{work:35}, 30:{work:40}}},
       {name:'Lower Body', moves:['bwsquat','bwsplit','slbridge','bwsldl','superman','crunch']},
-      {name:'Upper & Core', moves:['pushup','superman','pike','birddog','climber','plank']},
+      {name:'Upper & Core', moves:['pushup','superman','pike','birddog','climber','hollow']},
       {name:'Full Body', moves:['bwsquat','pushup','bwlunge','superman','climber','plank']}]},
   // From Garrett Merrill's "one kettlebell, 20 minutes" YouTube series (rep targets as he
   // gives them; `amrap` holds them for AMRAP mode). Moves the rig can't show (Cossack squats,
@@ -1219,7 +1243,10 @@ const CLIPS = {
   kneehug:{v:"yVy4L0CGbyQ", s:0, e:10, by:"Cornerstone Physiotherapy"}, hamstretch:{v:"MiAXGtx_J0M", s:0, e:24, by:"Medibank"},
   childpose:{v:"nMp3MlTz9fA", s:0, e:22, by:"Medibank"}, cobra:{v:"Nd3j6Avtv6Q", s:0, e:16, by:"Atomic Athlete"},
   chest:{v:"bbhQYh-Dfm4", s:0, e:16, by:"Bob & Brad"}, tristretch:{v:"_IOHtPSYGbk", s:0, e:21, by:"React Physical Therapy"},
-  upperback:{v:"Cus9IRgnvcY", s:0, e:16, by:"Joanna Soh"}
+  upperback:{v:"Cus9IRgnvcY", s:0, e:16, by:"Joanna Soh"},
+  kbsitup:{v:"wEkPohp1cRE", s:0, e:11, by:"Tribe Fitness"}, hollow:{v:"KgkU7yAEW90", s:8, e:28, by:"Kace Hollingsworth"},
+  rackmarch:{v:"gzYMGaj3aPs", s:0, e:8, by:"Tyler Eckles"}, hcircuit:{v:"-pvL3JjAbug", s:0, e:15, by:"Kettlebell Kings"},
+  ohcurl:{v:"KgoxUS1W_zQ", s:0, e:14, by:"Lyfe By Dzyne"}
 };
 const CLIP_HOSTS = [];
 // Adds a clip box over a stage's 3D canvas, plus a button that flips between the real person and the 3D coach.
